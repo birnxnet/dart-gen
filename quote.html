@@ -15,7 +15,7 @@ const RATES = {
   areas: {
     dance: ['Los Angeles', 'Temecula, Oxnard', 'Palm Springs, Santa Barbara, Ojai', 'Palm Springs, Santa Barbara, Ojai (overnight, hotels included)', 'Santa Ynez, San Diego', 'Santa Ynez, San Diego (overnight, hotels included)', 'San Luis Obispo', 'San Francisco, San Jose', 'Napa, Sonoma', 'Carmel, Monterey', 'Phoenix', 'Tahoe', 'Vegas, Reno', 'Arizona: Page (Amangiri)', 'Colorado: Telluride', 'Colorado: Aspen', 'Rest of Colorado and US', 'East Coast', 'Hawaii, Mexico', 'International'],
     city: ['San Francisco, San Jose', 'Napa, Sonoma', 'Carmel, Monterey', 'Big Sur, Mendocino, Truckee, Tahoe', 'Los Angeles', 'Temecula, Oxnard', 'Palm Springs, Santa Barbara, Ojai', 'Phoenix', 'Vegas, Reno', 'Arizona: Page (Amangiri)', 'Colorado: Telluride', 'Colorado: Aspen', 'Rest of Colorado and US', 'East Coast', 'Hawaii, Mexico', 'International'],
-    djla: ['Los Angeles', 'Temecula, Oxnard, Simi Valley, Malibu', 'Palm Springs, Santa Barbara, Escondido, Ojai, San Diego, Joshua Tree', 'Santa Ynez, Los Olivos (add hotels for live players after 10pm)', 'San Luis Obispo, Cayucos', 'Catalina', 'San Francisco, Bay Area', 'Napa, Carmel, Tahoe', 'Other West Coast states, Mexico City', 'East Coast and rest of US', 'Hawaii, Mexico (Cabo)', 'International'],
+    djla: ['Los Angeles', 'Temecula, Oxnard, Simi Valley, Malibu', 'Palm Springs, Santa Barbara, Escondido, Ojai, San Diego, Joshua Tree', 'Santa Ynez, Los Olivos (add hotels for live performers after 10pm)', 'San Luis Obispo, Cayucos', 'Catalina', 'San Francisco, Bay Area', 'Napa, Carmel, Tahoe', 'Other West Coast states, Mexico City', 'East Coast and rest of US', 'Hawaii, Mexico (Cabo)', 'International'],
     djsf: ['San Francisco and local', 'Napa, San Jose, Healdsburg, Sonoma', 'Sea Ranch, Monterey, Carmel, Timber Cove, Jenner', 'Big Sur, Chico, Mendocino', 'Tahoe, Truckee', 'Local, small or non-wedding event'],
     relaxla: ['Los Angeles', 'Temecula, Oxnard', 'Palm Springs, Santa Barbara, Escondido, Ojai', 'Santa Ynez', 'San Luis Obispo, Cayucos', 'Bay Area, Carmel, Big Sur (driving, day before)', 'Bay Area, West Coast states (flying)', 'East Coast, Mexico City', 'Hawaii, Mexico (Cabo)', 'International'],
     relaxsf: ['San Francisco and local', 'Napa, San Jose, Healdsburg, Sonoma', 'Sea Ranch, Monterey, Carmel, Timber Cove, Jenner', 'Big Sur, Chico, Mendocino', 'Tahoe, Truckee'],
@@ -317,7 +317,7 @@ const RATES = {
     sfartists: { areas: 'relaxsf', lineups: {}, performance: ['Up to 2 hr set'], performanceShort: 'Up to 2 hr set' },
     sfartisthigh: { areas: 'relaxsf', lineups: {}, performance: ['Up to 2 hr set'], performanceShort: 'Up to 2 hr set' },
   },
-  additions: { ceremony: { band: 800, dj: 600 }, cocktail: { band: 400, dj: 400 }, breakout: 400 }, // breakout: per player per hour
+  additions: { ceremony: { band: 800, dj: 600 }, cocktail: { band: 400, dj: 400 }, breakout: 400 }, // breakout: per performer per hour
   // The "From the price list" menu: name, price, what the price is for.
   list: [
     ['Dinner sound', 600, ''],
@@ -327,8 +327,8 @@ const RATES = {
     ['After party DJ, 1am to 2am', 500, 'per hour'],
     ['Extra DJ hour before 11pm', 100, 'per hour'],
     ['Extra White Noise DJ hour', 500, 'per hour'],
-    ['Extra hour, full dance band', 300, 'per player per hour'],
-    ['Extra hour, live musicians with DJ', 200, 'per player per hour'],
+    ['Extra hour, full dance band', 300, 'per performer per hour'],
+    ['Extra hour, live performers with DJ', 200, 'per performer per hour'],
     ['Hotel', 300, 'per person'],
     ['Uplighting, 6 lights', 400, ''],
     ['Uplighting, 12 lights', 600, ''],
@@ -347,8 +347,8 @@ const RATES = {
     ['Song request outside the repertoire, relaxed band or Dart Family Band', 150, 'per song, 3 at most'],
     ['Song request outside the repertoire, dance band', 100, 'per song after a free first dance, 3 at most'],
     ['DJ hold fee', 500, ''],
-    ['Early arrival, Southern California live players', 50, ''],
-    ['Extended break, Southern California live players', 50, ''],
+    ['Early arrival, Southern California live performers', 50, ''],
+    ['Extended break, Southern California live performers', 50, ''],
     ['March', 100, ''],
     ['A1 sound engineer, local', 2000, ''],
     ['A1 and A2 sound engineers, local', 3500, ''],
@@ -522,14 +522,14 @@ td.num:last-child{font-weight:600}
     <label><input type="checkbox" data-k="cocktail"><span id="l-cocktail"></span></label>
     <p class="hint" id="l-breakout"></p>
     <div class="two">
-      <label>Players<input type="number" min="1" step="1" data-k="boPlayers"></label>
+      <label>Performers<input type="number" min="1" step="1" data-k="boPlayers"></label>
       <label>Hours each<input type="number" min="0.5" step="0.5" data-k="boHours"></label>
     </div>
     <div id="lines"></div>
-    <p class="bar"><button type="button" data-add="charge">Add a charge</button><button type="button" data-add="discount">Add a discount</button><button type="button" data-add="optional">Add an optional item</button></p>
-    <p class="hint">A discount can be an amount or a percentage of the package price, like 20%. Optional items are listed under Additions and not added to the total.</p>
+    <p class="bar"><button type="button" data-add="charge">Add a charge</button><button type="button" data-add="discount">Add a discount</button><button type="button" data-add="optional">Add an Addition</button></p>
+    <p class="hint">A discount can be an amount or a percentage of the package price, like 20%. Additions are listed with their price and not added to the total.</p>
     <div class="lineitem two-col"><label>From the price list<select id="pick"></select></label><label>Quantity<input type="number" min="0.5" step="0.5" value="1" id="qty"></label></div>
-    <p class="bar"><button type="button" data-add="charge" data-pick>Add to the total</button><button type="button" data-add="optional" data-pick>List as optional</button></p>
+    <p class="bar"><button type="button" data-add="charge" data-pick>Add to the total</button><button type="button" data-add="optional" data-pick>List under Additions</button></p>
   </fieldset>
 </form>
 <main class="preview" aria-label="Quote preview"><div class="slides" id="slides"></div></main>
@@ -618,7 +618,7 @@ function lineFromList([label, price, unit], qty, kind) {
 function extras(q, ens, base) {
   const list = [], a = q.rates.additions, players = Number(q.boPlayers), hours = Number(q.boHours), side = ENSEMBLES[ens].kind === 'dj' ? 'dj' : 'band';
   for (const k of ['ceremony', 'cocktail']) if (q[k]) list.push({ label: k === 'ceremony' ? 'Ceremony sound' : 'Cocktail sound', cents: a[k][side] * 100, varies: a[k].band !== a[k].dj });
-  if (players > 0 && hours > 0) list.push({ label: `Break-out performance, ${players} player${players > 1 ? 's' : ''} for ${hours} hr`, cents: Math.round(players * hours * a.breakout * 100) });
+  if (players > 0 && hours > 0) list.push({ label: `Break-out performance, ${players} performer${players > 1 ? 's' : ''} for ${hours} hr`, cents: Math.round(players * hours * a.breakout * 100) });
   for (const l of q.lines) {
     if (l.kind === 'optional') continue;
     const off = l.kind === 'discount', pct = off ? percent(l.amount) : null;
@@ -653,8 +653,8 @@ function problems(q) {
     if (p.total !== null && p.total < 0) out.push(at + 'discounts are larger than the price');
   });
   const players = Number(q.boPlayers), hours = Number(q.boHours);
-  if ((q.boPlayers || q.boHours) && !(Number.isInteger(players) && players > 0 && hours > 0)) out.push('Break-out performance: enter whole players and hours, or clear both');
-  q.lines.forEach(l => { if (!l.label.trim() || !(Number.isFinite(cents(l.amount)) || (l.kind === 'discount' && percent(l.amount) !== null))) out.push(`Give each ${l.kind} a description and an amount`.replace('optional a', 'optional item a')); });
+  if ((q.boPlayers || q.boHours) && !(Number.isInteger(players) && players > 0 && hours > 0)) out.push('Break-out performance: enter a whole number of performers and the hours, or clear both');
+  q.lines.forEach(l => { if (!l.label.trim() || !(Number.isFinite(cents(l.amount)) || (l.kind === 'discount' && percent(l.amount) !== null))) out.push(`Give each ${l.kind === 'optional' ? 'Addition' : l.kind} a description and an amount`); });
   return [...new Set(out)];
 }
 
@@ -786,7 +786,7 @@ function priceSlides(ens, priced) {
   const cardItems = p => [...p.performance, ...sound, ...(p.o.travel === 'excluded' ? [] : [travelText(p)])];
   for (let i = 0; i < priced.length; i += 3) {
     const part = priced.slice(i, i + 3), wide = part.length < 3, plain = part.every(p => p.total === p.base && cardItems(p).length <= 3);
-    out.push(slide(`<div class="fit"${wide ? ' style="right:379px"' : ''}><p class="tag">Pricing</p><h2${wide && ENSEMBLES[ens].name.length > 26 ? ' style="font-size:58px"' : ''}>${ENSEMBLES[ens].name}</h2>
+    out.push(slide(`<div class="fit"${wide ? ' style="right:379px"' : ''}><p class="tag">Pricing${ENSEMBLES[ens].name.includes(' / ') ? ': one of these two bands will play, to be confirmed' : ''}</p><h2${wide && ENSEMBLES[ens].name.length > 26 ? ' style="font-size:58px"' : ''}>${ENSEMBLES[ens].name}</h2>
       <div class="cards${plain ? ' roomy' : ''}" style="grid-template-columns:repeat(${part.length},minmax(0,1fr))">${part.map(p => `<div class="card"><h3>${esc(p.n)} performer${p.n === 1 ? '' : 's'}</h3><div class="price"${p.total === null ? ' style="font-size:36px"' : ''}>${amount(p.total)}</div>
       ${p.total !== null && p.total !== p.base ? `<p class="sum">Package ${amount(p.base)}, itemized side by side</p>` : ''}
       <p>${esc(p.lineup || 'Lineup needed')}</p>${items(cardItems(p))}</div>`).join('')}</div></div>
@@ -800,7 +800,7 @@ function extraRows(priced) {
   const rows = new Map();
   for (const p of priced) {
     const from = bandOf(p.o.ens, q.rates).extraFrom, price = from && extraRate(q.rates, yearOf(q), p.o.ens, p.o.area);
-    if (price) rows.set(p.name, [`${p.name}: performer beyond ${Math.max(from, ...priced.filter(x => x.name === p.name).map(x => x.n))} piece, per player`, price]);
+    if (price) rows.set(p.name, [`${p.name}: performer beyond ${Math.max(from, ...priced.filter(x => x.name === p.name).map(x => x.n))} piece, each`, price]);
   }
   return [...rows.values()];
 }
@@ -811,7 +811,7 @@ function additionsSlide(priced) {
     if (others) rows.push([label, a[k].band]);
     if (djs.length && !(others && a[k].dj === a[k].band)) rows.push([others ? `${label} with Dart DJ` : label, a[k].dj]);
   }
-  if (others && !(q.boPlayers && q.boHours)) rows.push(['Break-out band performance, per player per hour', a.breakout]);
+  if (others && !(q.boPlayers && q.boHours)) rows.push(['Break-out band performance, per performer per hour', a.breakout]);
   const dj = djs.find(p => p.n === 1), band = dj && bandOf(dj.o.ens, q.rates);
   if (dj) for (const n of [1, 2, 3]) {
     const price = rate(q.rates, yearOf(q), dj.o.ens, band.live, n, dj.o.area), who = band.lineups[n + 1];
@@ -893,7 +893,7 @@ function drawForm() {
   $('l-ceremony').textContent = `Ceremony sound, ${both(a.ceremony)}`;
   $('l-cocktail').textContent = `Cocktail sound, ${both(a.cocktail)}`;
   $('pick').innerHTML = q.rates.list.map(([label, price, unit], i) => `<option value="${i}">${esc(label)}, ${money(price * 100)}${unit && ' ' + esc(unit)}</option>`).join('');
-  $('l-breakout').textContent = `Break-out performance, ${money(a.breakout * 100)} per player per hour`;
+  $('l-breakout').textContent = `Break-out performance, ${money(a.breakout * 100)} per performer per hour`;
   $('unconfirmed').hidden = q.rates.confirmed;
   $('oldrates').hidden = JSON.stringify(q.rates) === JSON.stringify(RATES);
   const choose = (list, now) => list.map(([v, t]) => `<option value="${esc(v)}"${v === now ? ' selected' : ''}>${esc(t)}</option>`).join('');
@@ -908,7 +908,7 @@ function drawForm() {
     <label>Travel<select data-k="travel">${choose([['', 'Choose…'], ['included', 'Included in the price'], ['fee', 'Add a travel fee'], ['excluded', 'Not included']], o.travel)}</select></label>
     <label class="fee">Travel fee<input inputmode="decimal" data-k="travelFee" value="${esc(o.travelFee)}"></label>
     <p class="total"></p></div>`).join('');
-  $('lines').innerHTML = q.lines.map((l, i) => `<div class="lineitem" data-list="lines" data-i="${i}"><label>${{ discount: 'Discount', charge: 'Charge', optional: 'Optional item' }[l.kind]}<input data-k="label" value="${esc(l.label)}"></label><label>Amount<input inputmode="decimal" data-k="amount" value="${esc(l.amount)}"></label><button type="button" class="text" data-remove aria-label="Remove ${l.kind}">Remove</button></div>`).join('');
+  $('lines').innerHTML = q.lines.map((l, i) => `<div class="lineitem" data-list="lines" data-i="${i}"><label>${{ discount: 'Discount', charge: 'Charge', optional: 'Addition' }[l.kind]}<input data-k="label" value="${esc(l.label)}"></label><label>Amount<input inputmode="decimal" data-k="amount" value="${esc(l.amount)}"></label><button type="button" class="text" data-remove aria-label="Remove ${l.kind === 'optional' ? 'Addition' : l.kind}">Remove</button></div>`).join('');
   render();
 }
 

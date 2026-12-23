@@ -51,7 +51,7 @@ test('price follows the size, area and year of the event', () => {
   assert.match(problems(q).join(), /no rates for 2028/);
 });
 
-test('a DJ with live players adds both prices, and uses DJ sound prices', () => {
+test('a DJ with live performers adds both prices, and uses DJ sound prices', () => {
   assert.equal(total(quote('djla', '1')), 340000);
   const q = quote('djla', '3');
   q.ceremony = true;
@@ -64,7 +64,7 @@ test('lineups between listed sizes say who was added', () => {
   assert.equal(fromRates('bigsky', 8, AREA, '2027', rates).lineup, '');
 });
 
-test('percentage discounts apply to the package, and optional items are not charged', () => {
+test('percentage discounts apply to the package, and Additions are not charged', () => {
   const q = quote();
   q.ceremony = true;
   q.lines.push({ kind: 'discount', label: 'Off-season', amount: '20%' }, { kind: 'optional', label: 'String trio', amount: '3000' });
@@ -75,10 +75,10 @@ test('percentage discounts apply to the package, and optional items are not char
 });
 
 test('price list items keep their unit', () => {
-  const hour = ['Extra hour', 300, 'per player per hour'], line = (...args) => { const l = lineFromList(...args); return `${l.label}: ${l.amount}`; };
-  assert.equal(line(hour, 1, 'optional'), 'Extra hour, per player per hour: 300');
-  assert.equal(line(hour, 8, 'charge'), 'Extra hour × 8 ($300 per player per hour): 2400');
-  assert.equal(line(hour, 1.5, 'optional'), 'Extra hour × 1.5 ($300 per player per hour): 450');
+  const hour = ['Extra hour', 300, 'per performer per hour'], line = (...args) => { const l = lineFromList(...args); return `${l.label}: ${l.amount}`; };
+  assert.equal(line(hour, 1, 'optional'), 'Extra hour, per performer per hour: 300');
+  assert.equal(line(hour, 8, 'charge'), 'Extra hour × 8 ($300 per performer per hour): 2400');
+  assert.equal(line(hour, 1.5, 'optional'), 'Extra hour × 1.5 ($300 per performer per hour): 450');
   assert.equal(line(hour, 1, 'charge'), 'Extra hour: 300');
   assert.equal(line(['Battery', 100, ''], 1, 'optional'), 'Battery: 100');
   assert.equal(line(['Battery', 100, ''], 2, 'charge'), 'Battery × 2: 200');
@@ -162,6 +162,9 @@ test('ordinary quotes fit their pages, and opened files are safe to show', { ski
       q.options.forEach((o, i) => Object.assign(o, { travel: travels[Math.floor(m / 3 ** i) % 3], travelFee: '1000', area: areasFor(o.ens, q.rates).find(a => a.startsWith('Palm Springs')) }));
     });
 
+    const pairNote = ens => { build([ens]); drawForm(); return $('slides').textContent.includes('one of these two bands will play'); };
+    out.pairNote = ['wnff', 'ndmo', 'wn'].map(pairNote);
+
     build(['djla']);
     Object.assign(q, { ceremony: true, cocktail: true });
     drawForm();
@@ -189,6 +192,6 @@ test('ordinary quotes fit their pages, and opened files are safe to show', { ski
     assert.ok(found, `the browser gave no result: ${run.stderr.slice(-500)}`);
     const { count, ...result } = JSON.parse(decodeURIComponent(found[1]));
     assert.ok(count > 500);
-    assert.deepEqual(result, { blocked: [], emptyLists: 0, emptyTables: 0, planted: 0, optional: true });
+    assert.deepEqual(result, { blocked: [], emptyLists: 0, emptyTables: 0, planted: 0, optional: true, pairNote: [true, true, false] });
   } finally { rmSync(dir, { recursive: true, force: true, maxRetries: 5 }); }
 });

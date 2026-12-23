@@ -464,6 +464,14 @@ td.num:last-child{font-weight:600}
 .tight .card li+li{margin-top:5px}
 .tight .compare table{font-size:17px;line-height:21px;margin-top:22px}
 .tight .compare .under{font-size:16px;line-height:21px;padding-top:12px}
+.tight .half-l table{font-size:17px;line-height:20px}
+.tight .half-l th,.tight .half-l td{padding:5px 12px}
+/* Added when that is still not enough */
+.tighter .details h2{font-size:54px;line-height:60px}
+.tighter .details{top:36px;bottom:36px;font-size:14.5px;line-height:17.5px}
+.tighter .details h3{font-size:16px;line-height:19px;margin:9px 0 2px}
+.tighter .half-l table{font-size:15px;line-height:17px}
+.tighter .half-l th,.tighter .half-l td{padding:4px 12px}
 .how{display:grid;grid-template-columns:1fr 1fr;gap:32px 34px;margin-top:46px}
 .how h3{margin-bottom:7px}
 @media(max-width:900px){.app{display:block;height:auto}form{border:0}}
@@ -743,11 +751,12 @@ function detailsSlide(priced) {
   const bandSound = [SOUND.band[0], SOUND.band[1].replace('including', 'including a')];
   const included = ['Every performer in the lineup you choose', ...(bandsOnly ? bandSound : djsOnly ? SOUND.dj : []), ...priced[0].extra.filter(e => !e.off && e.label).map(e => e.label)];
   if (priced.every(travels)) included.push('Round trip travel');
-  // Per ensemble: what comes on top of the main set in every size quoted, plus travel.
-  const also = [...new Set(priced.map(p => p.name))].map(name => {
+  // Per ensemble: what comes on top of the main set in every size quoted, plus travel. Sound shared by several bands is listed once.
+  const manyBands = !alike && new Set(priced.filter(p => p.kind === 'band').map(p => p.name)).size > 1;
+  const also = (manyBands ? `<h3>Also included with every dance band</h3>${items(bandSound)}` : '') + [...new Set(priced.map(p => p.name))].map(name => {
     const same = priced.filter(p => p.name === name), going = same.filter(travels);
     const list = same[0].performance.slice(1).filter(t => same.every(p => p.performance.includes(t)));
-    if (!alike) list.push(...(same[0].kind === 'band' ? bandSound : SOUND[same[0].kind] || []));
+    if (!alike && !(manyBands && same[0].kind === 'band')) list.push(...(same[0].kind === 'band' ? bandSound : SOUND[same[0].kind] || []));
     if (going.length && !priced.every(travels)) list.push('Round trip travel' + (going.length < same.length ? ` (${going.map(p => p.n).join(' and ')} performers)` : ''));
     return list.length ? `<h3>Also included with ${name}</h3>${items(list)}` : '';
   }).join('');
@@ -758,9 +767,10 @@ function detailsSlide(priced) {
   const some = list => list.length < priced.length ? ` for ${names(list, priced)}` : '';
   const out = [...(missing.length ? [text[0].toUpperCase() + text.slice(1)] : []), ...(loud.length && !q.ceremony && !q.cocktail ? [`Sound system${some(loud)}`] : []), ...(after10.length ? [`Local accommodations after 10pm${some(after10)}`] : [])];
   const noTravel = priced.filter(p => p.o.travel === 'excluded');
+  if (noTravel.length) out.push(`Travel for ${names(noTravel, priced)}`);
   return slide(`${pic('2-1', 'Guests dancing', 0, 0, 640, 720)}<div class="fit half-r details"><h2>Booking details</h2>
     <h3>Included with every option</h3>${items(included)}${also}
-    <h3>Not included</h3>${items([...out, ...(noTravel.length ? [`Travel for ${names(noTravel, priced)}`] : [])])}</div>`);
+    ${out.length ? `<h3>Not included</h3>${items(out)}` : ''}</div>`);
 }
 
 function priceSlides(ens, priced) {
@@ -770,7 +780,7 @@ function priceSlides(ens, priced) {
   const cardItems = p => [...p.performance, ...sound, ...(p.o.travel === 'excluded' ? [] : [travelText(p)])];
   for (let i = 0; i < priced.length; i += 3) {
     const part = priced.slice(i, i + 3), wide = part.length < 3, plain = part.every(p => p.total === p.base && cardItems(p).length <= 3);
-    out.push(slide(`<div class="fit"${wide ? ' style="right:379px"' : ''}><p class="tag">Pricing</p><h2>${ENSEMBLES[ens].name}</h2>
+    out.push(slide(`<div class="fit"${wide ? ' style="right:379px"' : ''}><p class="tag">Pricing</p><h2${wide && ENSEMBLES[ens].name.length > 26 ? ' style="font-size:58px"' : ''}>${ENSEMBLES[ens].name}</h2>
       <div class="cards${plain ? ' roomy' : ''}" style="grid-template-columns:repeat(${part.length},minmax(0,1fr))">${part.map(p => `<div class="card"><h3>${esc(p.n)} performer${p.n === 1 ? '' : 's'}</h3><div class="price"${p.total === null ? ' style="font-size:36px"' : ''}>${amount(p.total)}</div>
       ${p.total !== null && p.total !== p.base ? `<p class="sum">Package ${amount(p.base)}, itemized side by side</p>` : ''}
       <p>${esc(p.lineup || 'Lineup needed')}</p>${items(cardItems(p))}</div>`).join('')}</div></div>
@@ -798,12 +808,13 @@ function additionsSlide(priced) {
   if (others && !(q.boPlayers && q.boHours)) rows.push(['Break-out band performance, per player per hour', a.breakout]);
   const dj = djs.find(p => p.n === 1), band = dj && bandOf(dj.o.ens, q.rates);
   if (dj) for (const n of [1, 2, 3]) {
-    const price = rate(q.rates, yearOf(q), dj.o.ens, band.live, n, dj.o.area);
-    if (price) rows.push([`Live with DJ: ${band.lineups[n + 1].split(' + ')[1]}`, price]);
+    const price = rate(q.rates, yearOf(q), dj.o.ens, band.live, n, dj.o.area), who = band.lineups[n + 1];
+    if (price && who) rows.push([`Live with DJ: ${who.split(' + ')[1] || who}`, price]);
   }
-  rows.push(...extraRows(priced), ...q.lines.filter(l => l.kind === 'optional').map(l => [esc(l.label), (cents(l.amount) || 0) / 100]));
+  rows.push(...extraRows(priced), ...q.lines.filter(l => l.kind === 'optional').map(l => [l.label, (cents(l.amount) || 0) / 100]));
+  if (!rows.length) return '';
   return slide(`<div class="fit half-l"><h2>Additions</h2><p class="under" style="margin:19px 0 34px">Not included in the totals. Available with any option.</p>
-    <table><tr><th>Addition</th><th class="num">Price</th></tr>${rows.map(([t, d]) => `<tr><td>${t}</td><td class="num">${money(d * 100)}</td></tr>`).join('')}</table>
+    <table><tr><th>Addition</th><th class="num">Price</th></tr>${rows.map(([t, d]) => `<tr><td>${esc(t)}</td><td class="num">${money(d * 100)}</td></tr>`).join('')}</table>
     <div class="links"><a href="https://dart-collective.com/solo">Solo + duo artists</a></div></div>
     ${pic('8-1', 'Pianist', 640, 0, 316, 720)}${pic('8-2', 'Guitarist', 964, 0, 316, 356)}${pic('8-3', 'Pianist', 964, 364, 316, 356)}`);
 }
@@ -851,7 +862,7 @@ function render() {
   document.querySelectorAll('.slide').forEach((s, i) => {
     const f = s.querySelector('.fit'), links = f.querySelector('.links'), last = links?.previousElementSibling;
     const full = () => f.scrollHeight > f.clientHeight + 2 || f.scrollWidth > f.clientWidth + 2 || (last && last.offsetTop + last.offsetHeight > links.offsetTop);
-    if (full()) s.classList.add('tight');
+    for (const step of ['tight', 'tighter']) if (full()) s.classList.add(step);
     if (full()) found.push(`Page ${i + 1} has more text than fits, so shorten it`);
   });
   $('problems').hidden = !found.length;

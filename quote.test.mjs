@@ -1,7 +1,10 @@
 // Run with: node --test quote.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 const html = readFileSync(new URL('./quote.html', import.meta.url), 'utf8');
 const block = id => html.match(new RegExp(`<script id="${id}">([\\s\\S]*?)</script>`))[1];
@@ -124,4 +127,58 @@ test('unrelated or damaged files are refused', () => {
   const broken = quote();
   broken.rates.years[2027].city[8][0] = '900';
   for (const text of ['nope', 'null', '{}', '{"version":1}', JSON.stringify(broken)]) assert.throws(() => readQuote(text), /isn’t a Dart quote/);
+});
+
+// Lays out real pages, so it needs a browser. Skipped where none is installed.
+const browser = ['chromium', 'google-chrome', 'google-chrome-stable', 'microsoft-edge'].find(b => spawnSync(b, ['--version']).status === 0);
+test('ordinary quotes fit their pages, and opened files are safe to show', { skip: !browser && 'no Chrome, Chromium or Edge found' }, () => {
+  const check = async () => {
+    await document.fonts.ready;
+    const out = { blocked: [], count: 0 };
+    const build = list => {
+      q = newQuote();
+      Object.assign(q, { names: 'A & B', date: '2027-06-05', venue: 'V', city: 'C' });
+      for (const ens of list) q.options.push({ ...newOption(ens, q.rates, areasFor(ens, q.rates)[0]), lineup: ENSEMBLES[ens].kind === 'relax' || ens === 'bigsky' ? 'Guitar, violin, bass' : '' });
+    };
+    const fits = (list, change = () => {}) => { build(list); change(); drawForm(); out.count++; if (!$('problems').hidden) out.blocked.push(`${list.join(' + ')}: ${$('problems').innerText}`); };
+    const all = Object.keys(ENSEMBLES), some = ['wnff', 'city', 'half', 'ndmo', 'dfb', 'djla', 'strings'];
+    all.forEach((a, i) => { fits([a]); all.slice(i + 1).forEach(b => fits([a, b])); });
+    for (let m = 0; m < 2 ** some.length; m++) { const list = some.filter((_, i) => m >> i & 1); if (list.length === 3 || list.length === 4) fits(list); }
+
+    // Travel that differs between options, with every extra: the fullest Booking details page
+    const travels = ['included', 'fee', 'excluded'];
+    for (const list of [['wn', 'ff', 'djla'], ['wnff', 'city', 'djla']]) for (const breakout of ['', '2']) for (let m = 0; m < 27; m++) fits(list, () => {
+      Object.assign(q, { ceremony: true, cocktail: true, boPlayers: breakout, boHours: breakout });
+      q.options.forEach((o, i) => Object.assign(o, { travel: travels[Math.floor(m / 3 ** i) % 3], travelFee: '1000', area: areasFor(o.ens, q.rates).find(a => a.startsWith('Palm Springs')) }));
+    });
+
+    build(['djla']);
+    Object.assign(q, { ceremony: true, cocktail: true });
+    drawForm();
+    out.emptyLists = document.querySelectorAll('.slide ul:empty').length;
+    q.options[0].n = '2';
+    drawForm();
+    out.emptyTables = [...document.querySelectorAll('.slide table')].filter(t => t.rows.length < 2).length;
+
+    build(['djla']);
+    q.rates.bands.djla.lineups[2] = 'DJ + <img class="planted">';
+    delete q.rates.bands.djla.lineups[3];
+    q.lines.push({ kind: 'optional', label: 'Drum & bass', amount: '5' });
+    load(JSON.stringify(q), null);
+    out.planted = document.querySelectorAll('.planted').length;
+    out.optional = [...document.querySelectorAll('.slide td')].some(td => td.textContent === 'Drum & bass');
+    return out;
+  };
+  const dir = mkdtempSync(join(tmpdir(), 'dart-quote-'));
+  try {
+    const page = join(dir, 'quote.html');
+    const script = `<script>(${check})().catch(e => ({ error: e.stack })).then(r => { dirty = false; document.documentElement.innerHTML = '<body>'; document.body.textContent = '@@' + encodeURIComponent(JSON.stringify(r)) + '@@'; })</script>`;
+    writeFileSync(page, html.replace('</body>', () => script + '</body>'));
+    const run = spawnSync(browser, ['--headless=new', '--disable-gpu', `--user-data-dir=${join(dir, 'profile')}`, '--window-size=1700,1000', '--virtual-time-budget=60000', '--dump-dom', `file://${page}`], { encoding: 'utf8', timeout: 120000, maxBuffer: 2 ** 26 });
+    const found = run.stdout.match(/@@(.*?)@@/);
+    assert.ok(found, `the browser gave no result: ${run.stderr.slice(-500)}`);
+    const { count, ...result } = JSON.parse(decodeURIComponent(found[1]));
+    assert.ok(count > 500);
+    assert.deepEqual(result, { blocked: [], emptyLists: 0, emptyTables: 0, planted: 0, optional: true });
+  } finally { rmSync(dir, { recursive: true, force: true, maxRetries: 5 }); }
 });

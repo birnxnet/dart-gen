@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "names": "rob and gerald",
+  "date": "2027-10-23",
+  "venue": "seventh ring",
+  "city": "alberta, ca",
+  "boPlayers": "12",
+  "boHours": "4",
+  "ceremony": true,
+  "cocktail": true,
+  "options": [
+    {
+      "ens": "wnff",
+      "n": "12",
+      "price": "",
+      "lineup": "",
+      "performance": "",
+      "travel": "included",
+      "travelFee": ""
+    }
+  ],
+  "lines": [],
+  "rates": {
+    "confirmed": false,
+    "dj": {
+      "sizes": {
+        "6": {
+          "price": 33000,
+          "lineup": "DJ, percussion, guitar, 2 vocals, 1 string or 1 horn"
+        },
+        "7": {
+          "price": 37000,
+          "lineup": "DJ, percussion, guitar, 3 vocals, 1 string or 1 horn"
+        }
+      },
+      "extraPerformer": 1800,
+      "performance": [
+        "2 hr dance set (including breaks)",
+        "2 hr breakout guitar set",
+        "Curated DJ set for dinner"
+      ],
+      "performanceShort": "2 hr dance set, 2 hr guitar set, dinner DJ set",
+      "travel": "included"
+    },
+    "city": {
+      "sizes": {
+        "8": {
+          "price": 22300,
+          "lineup": "3 vocalists, guitar, keys, bass, drums, 1 horn"
+        },
+        "10": {
+          "price": 24600,
+          "lineup": "4 vocalists, guitar, keys, bass, drums, 2 horns"
+        },
+        "12": {
+          "price": 26400,
+          "lineup": "4 vocalists, 2 guitars, keys, bass, drums, 3 horns"
+        }
+      },
+      "extraPerformer": 900,
+      "performance": [
+        "Up to 4 hr set (including breaks)"
+      ],
+      "performanceShort": "Up to 4 hr set",
+      "travel": ""
+    },
+    "additions": {
+      "ceremony": 800,
+      "cocktail": 400,
+      "breakout": 400
+    }
+  }
+}

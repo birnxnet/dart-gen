@@ -8,8 +8,8 @@ import { join } from 'node:path';
 
 const html = readFileSync(new URL('./quote.html', import.meta.url), 'utf8');
 const block = id => html.match(new RegExp(`<script id="${id}">([\\s\\S]*?)</script>`))[1];
-const { RATES, ENSEMBLES, newQuote, newOption, cents, money, fromRates, priceOption, problems, readQuote } = new Function(
-  `${block('rates')}${block('logic')};return { RATES, ENSEMBLES, newQuote, newOption, cents, money, fromRates, priceOption, problems, readQuote }`)();
+const { RATES, ENSEMBLES, newQuote, newOption, cents, money, fromRates, priceOption, problems, readQuote, lineFromList } = new Function(
+  `${block('rates')}${block('logic')};return { RATES, ENSEMBLES, newQuote, newOption, cents, money, fromRates, priceOption, problems, readQuote, lineFromList }`)();
 
 // Fixed prices, so changing the real rates does not break these tests.
 const AREA = 'Home';
@@ -72,6 +72,16 @@ test('percentage discounts apply to the package, and optional items are not char
   assert.deepEqual(problems(q), []);
   q.lines[0].amount = '20 percent';
   assert.match(problems(q).join(), /discount a description/);
+});
+
+test('price list items keep their unit', () => {
+  const hour = ['Extra hour', 300, 'per player per hour'], line = (...args) => { const l = lineFromList(...args); return `${l.label}: ${l.amount}`; };
+  assert.equal(line(hour, 1, 'optional'), 'Extra hour, per player per hour: 300');
+  assert.equal(line(hour, 8, 'charge'), 'Extra hour × 8 ($300 per player per hour): 2400');
+  assert.equal(line(hour, 1.5, 'optional'), 'Extra hour × 1.5 ($300 per player per hour): 450');
+  assert.equal(line(hour, 1, 'charge'), 'Extra hour: 300');
+  assert.equal(line(['Battery', 100, ''], 1, 'optional'), 'Battery: 100');
+  assert.equal(line(['Battery', 100, ''], 2, 'charge'), 'Battery × 2: 200');
 });
 
 test('every current price row lines up with its list of areas', () => {

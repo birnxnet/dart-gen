@@ -32,8 +32,13 @@ a client-ready PDF quote.
 - After changing calculations, run `node --test quote.test.mjs`
 
 ## Look and voice
-- `goal.pdf` is the target: the exported quote should look like it, page for page.
-  Where it and the PowerPoint deck differ, `goal.pdf` wins
-- Typeface is Surt, embedded from `assets/surt.zip`. Only Regular was supplied, so
-  bold is thickened by the browser. It is licensed: keep `quote.html` inside the company
+- The target is the final Dina & Jamshir proposal deck (December 2026), now built into
+  `quote.html`. `goal.pdf` shows the earlier look, so don't match it
+- Headings, prices, buttons and the cover are in Surt, with headings in capitals. Body
+  text and tables are in Newsreader, and the small line above a heading is its italic
+- Nothing on the quote pages is bold: only Surt Regular was supplied
+- Light pages are `#F8F7F6` with pure white price boxes. Button colors match the DJ mix
+  pages on the website
+- Surt is embedded from `assets/surt.zip` and is licensed: keep `quote.html` inside the
+  company. Newsreader is a free Google font
 - Treat `goal.pdf`, the deck, `assets` and the photo folders as originals; work on copies
